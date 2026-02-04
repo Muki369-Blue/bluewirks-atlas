@@ -1,0 +1,5 @@
+{
+  "model": "GPT-5.2-Codex Extra High",
+  "role": "implementation-only",
+  "architecture_changes_allowed": false
+}

@@ -1,0 +1,13 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "bluewirks-atlas"
+version = "0.1.0"
+description = "BlueWirks Atlas v0.1 local storage library"
+requires-python = ">=3.11"
+dependencies = [
+  "numpy>=1.26",
+  "msgspec>=0.18",
+]
