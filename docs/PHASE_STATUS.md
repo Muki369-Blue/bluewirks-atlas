@@ -44,6 +44,26 @@ From this point forward, **any change to workspace or repo scoping behavior MUST
 
 Consumers (agents, tools, integrations) may rely on Phase 2 behavior as stable.
 
+## Phase 3 — Agent Read-Only Consumption
+
+**Status:** COMPLETE  
+**Version:** v1  
+**Frozen:** Yes
+
+### Scope frozen
+- Agent read-only access (`query_memory`, `get_memory`, cursor pagination)
+- Deterministic query replay and ordering stability
+- Repo scope enforcement in agent queries
+- Debug passthrough semantics (informational only)
+- Failure semantics for ValidationError / NotFound / InternalError
+
+### Change policy
+From this point forward, **any change to agent consumption behavior MUST**:
+1. Update `docs/atlas_agent_contract_v1.md`
+2. Update or add tests in `tests/test_agent_contract_v1.py`
+
+Consumers (agents, tools, integrations) may rely on Phase 3 behavior as stable.
+
 ## Phase 4 — Evidence Assembly
 
 **Status:** COMPLETE  
