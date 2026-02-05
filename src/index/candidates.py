@@ -40,8 +40,11 @@ def fts_prefilter(
     sql = base_sql
     if clauses:
         sql += " AND " + " AND ".join(clauses)
-    cursor = conn.execute(sql, [query_text, *params])
-    return cursor.fetchall()
+    try:
+        cursor = conn.execute(sql, [query_text, *params])
+        return cursor.fetchall()
+    except sqlite3.OperationalError:
+        return []
 
 
 def fallback_scan(
@@ -64,8 +67,9 @@ def fallback_scan(
 def _filter_clauses(filters: Filters | None, include_tombstoned: bool) -> tuple[list[str], list[object]]:
     clauses: list[str] = []
     params: list[object] = []
+    clauses.append("mu.temporal_updated_at IS NULL")
     if not include_tombstoned:
-        clauses.append("NOT EXISTS (SELECT 1 FROM audit_tombstones at WHERE at.id = mu.id)")
+        clauses.append("mu.tombstoned = 0")
     if filters is None:
         return clauses, params
     if filters.type:

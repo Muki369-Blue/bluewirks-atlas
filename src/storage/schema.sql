@@ -61,6 +61,10 @@ CREATE INDEX IF NOT EXISTS idx_memory_units_domain
 CREATE INDEX IF NOT EXISTS idx_memory_units_tombstoned
     ON memory_units(tombstoned);
 
+CREATE INDEX IF NOT EXISTS idx_memory_units_latest
+    ON memory_units(id)
+    WHERE temporal_updated_at IS NULL;
+
 -- =====================
 -- Tags join table
 -- =====================

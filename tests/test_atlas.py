@@ -121,6 +121,7 @@ class AtlasTests(unittest.TestCase):
             "include_tombstoned": True,
         })
         self.assertEqual(len(response_inc["results"]), 1)
+        self.assertTrue(response_inc["results"][0].tombstoned)
 
     def test_query_filters_and_tags(self) -> None:
         payload_a = make_input(
@@ -143,6 +144,22 @@ class AtlasTests(unittest.TestCase):
         response = self.atlas.query_memory({"query_text": "zzzz", "top_k": 1})
         self.assertEqual(len(response["results"]), 1)
 
+    def test_query_latest_only(self) -> None:
+        payload_v1 = make_input("raw1", "alpha beta", one_hot(0))
+        result = self.atlas.write_memory(payload_v1)
+        payload_v2 = make_input("raw2", "alpha beta", one_hot(1))
+        self.atlas.write_memory(payload_v2, for_id=result["id"])
+        response = self.atlas.query_memory({"query_text": "alpha", "top_k": 10})
+        self.assertEqual(len(response["results"]), 1)
+        self.assertEqual(response["results"][0].id, result["id"])
+        self.assertEqual(response["results"][0].version, 2)
+
+    def test_query_malformed_fts_fallback(self) -> None:
+        payload = make_input("raw", "alpha beta", one_hot(0))
+        self.atlas.write_memory(payload)
+        response = self.atlas.query_memory({"query_text": "\"alpha", "top_k": 10})
+        self.assertEqual(len(response["results"]), 1)
+
     def test_cursor_pagination_recency(self) -> None:
         payload1 = make_input("raw1", "alpha beta", one_hot(0))
         payload2 = make_input("raw2", "alpha beta", one_hot(1))
@@ -160,6 +177,17 @@ class AtlasTests(unittest.TestCase):
         })
         self.assertEqual(len(second["results"]), 1)
         self.assertNotEqual(first["results"][0].id, second["results"][0].id)
+
+    def test_query_result_page_has_no_duplicate_ids(self) -> None:
+        # Create multiple versions for the same logical id plus a second record
+        r1 = self.atlas.write_memory(make_input("raw1", "alpha beta", one_hot(0)))
+        self.atlas.write_memory(make_input("raw1v2", "alpha beta", one_hot(0)), for_id=r1["id"])
+
+        self.atlas.write_memory(make_input("raw2", "alpha beta", one_hot(0)))
+
+        resp = self.atlas.query_memory({"query_text": "alpha", "top_k": 10})
+        ids = [m.id for m in resp["results"]]
+        self.assertEqual(len(ids), len(set(ids)), f"Duplicate ids returned in one page: {ids}")
 
 
 if __name__ == "__main__":

@@ -22,6 +22,10 @@ def insert_tombstone(
     actor_id: str | None = None,
 ) -> None:
     conn.execute(
-        "INSERT INTO audit_tombstones(id, tombstoned_at, reason, actor_id) VALUES (?, ?, ?, ?)",
+        "INSERT OR IGNORE INTO audit_tombstones(id, tombstoned_at, reason, actor_id) VALUES (?, ?, ?, ?)",
         (memory_id, _utc_now(), reason, actor_id),
+    )
+    conn.execute(
+        "UPDATE memory_units SET tombstoned = 1 WHERE id = ?",
+        (memory_id,),
     )
